@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffc4dc">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cat Café">
+<meta name="robots" content="noindex">
+<meta name="format-detection" content="telephone=no">
+<title>Purr-fect Cat Café</title>
+<style>
+:root{
+  --cream:#fff7ea; --card:#fffdf8; --pink:#ffc4dc; --pink-soft:#ffe3ee; --berry:#c43576;
+  --lav:#dccff8; --lav-soft:#f0e9fd; --plum:#4b2e5a; --plum-soft:#75597f; --line:#5b3a66;
+  --mint:#c9efd2; --mint-deep:#2f7d4a; --butter:#ffe9a6;
+  --head:72px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--lav-soft)}
+body{font-family:ui-rounded,"SF Pro Rounded","Nunito","Arial Rounded MT Bold",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color:var(--plum);font-size:17px;line-height:1.3;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;min-height:48px;min-width:48px}
+button:focus-visible{outline:3px solid var(--berry);outline-offset:2px}
+svg{display:block}
+#app{max-width:430px;min-height:100vh;min-height:100dvh;margin:0 auto;background:var(--cream);position:relative;overflow-x:clip;
+  display:flex;flex-direction:column}
+
+/* Header is the cafe awning */
+header{position:sticky;top:0;z-index:20;background:var(--pink);padding:calc(6px + env(safe-area-inset-top)) 12px 6px;
+  display:flex;gap:8px;align-items:center;height:calc(60px + env(safe-area-inset-top))}
+header::after{content:"";position:absolute;left:0;right:0;top:100%;height:12px;
+  background:radial-gradient(circle at 50% 0,var(--pink) 11.5px,transparent 12px) 0 0/48px 12px repeat-x,
+             radial-gradient(circle at 50% 0,#fff 11.5px,transparent 12px) 24px 0/48px 12px repeat-x;
+  filter:drop-shadow(0 2px 1px rgba(91,58,102,.18));pointer-events:none}
+.coins{display:flex;align-items:center;gap:6px;height:48px;padding:0 12px 0 8px;background:#fff;border-radius:24px;font-weight:800;font-size:19px;
+  position:relative;font-variant-numeric:tabular-nums}
+.coins svg{width:28px;height:28px}
+.coins.bump{animation:bump .5s}
+.plus{position:absolute;left:42px;top:40px;font-weight:900;color:var(--berry);font-size:22px;opacity:0;pointer-events:none;text-shadow:0 0 4px #fff,0 0 4px #fff}
+.plus.go{animation:plus 1.2s ease-out}
+.toggle{margin-left:auto;display:flex;align-items:center;gap:7px;padding:0 10px;background:#fff;border-radius:24px;font-weight:700;font-size:15px}
+.sw{width:32px;height:20px;border-radius:10px;background:#cbbfd3;position:relative;transition:background .2s;flex:none}
+.sw::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:2px;left:2px;transition:transform .2s}
+.toggle[aria-pressed=true] .sw{background:var(--berry)}
+.toggle[aria-pressed=true] .sw::after{transform:translateX(12px)}
+.tab{background:var(--plum);color:#fff;border-radius:24px;padding:0 14px;font-weight:800;font-size:15px;line-height:1.1}
+.tab small{display:block;font-size:12px;font-weight:600;opacity:.9}
+
+main{flex:1;display:flex;flex-direction:column;padding:22px 12px calc(14px + env(safe-area-inset-bottom))}
+.ru{display:none;color:var(--plum-soft);font-weight:500}
+.ru-on .ru{display:block}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:20px;font-weight:800;padding:8px 18px;line-height:1.15;text-align:center}
+.btn.main{background:var(--berry);color:#fff;font-size:21px;min-height:58px;box-shadow:0 4px 0 #8f2154}
+.btn.main:active{transform:translateY(3px);box-shadow:0 1px 0 #8f2154}
+.btn.second{background:var(--lav);font-size:17px;box-shadow:0 4px 0 #b7a4e2}
+.btn.second:active{transform:translateY(3px);box-shadow:0 1px 0 #b7a4e2}
+.btn .ru{color:inherit;font-size:14px;font-weight:600}
+
+/* Home + finish */
+.home{align-items:center;justify-content:center;text-align:center;gap:18px}
+.home h1{font-size:44px;line-height:.98;font-weight:900;color:var(--berry);letter-spacing:-.5px}
+.home h1 span{display:block;color:var(--plum);font-size:36px}
+.window{width:100%;background:var(--lav);border-radius:28px 28px 14px 14px;padding:18px 6px 0;border:4px solid #fff;box-shadow:0 0 0 3px var(--line);
+  display:grid;grid-template-columns:repeat(4,1fr);align-items:end;position:relative;overflow:hidden}
+.window::after{content:"";position:absolute;left:0;right:0;bottom:0;height:20px;background:#fff;border-top:3px solid var(--line)}
+.window figure{padding-bottom:16px}
+.window svg{width:100%;height:auto}
+.window figcaption{font-weight:800;font-size:15px;margin-bottom:2px}
+.home .btn{width:100%;max-width:340px}
+.lead{font-size:18px;font-weight:600;max-width:320px}
+
+/* Game */
+.game{gap:10px}
+.prog{display:flex;align-items:center;gap:10px}
+.icon-btn{width:48px;height:48px;border-radius:50%;background:var(--lav);display:grid;place-items:center;flex:none}
+.icon-btn svg{width:26px;height:26px}
+.prog .in{flex:1;min-width:0}
+.prog p{font-size:15px;font-weight:700;margin-bottom:5px}
+.dots{display:flex;gap:4px}
+.dots i{flex:1;height:8px;border-radius:4px;background:#ecdfe9}
+.dots i.done{background:var(--berry)}
+.dots i.now{background:#f49cc0}
+.scene{display:grid;grid-template-columns:39% 1fr;gap:12px;align-items:end;position:relative}
+.kitty{position:relative;align-self:end}
+.kitty svg{width:100%;height:auto}
+.kitty b{display:block;text-align:center;background:var(--lav);border-radius:12px;font-size:15px;padding:2px 0;margin-top:-6px;position:relative}
+.arrive .kitty svg{animation:arrive .55s cubic-bezier(.2,1.3,.5,1)}
+.arrive .bubble{animation:pop .35s .25s both}
+.say{display:flex;flex-direction:column;gap:10px;min-width:0}
+.bubble{background:#fff;border:3px solid var(--line);border-radius:22px;padding:11px 13px;position:relative;font-weight:700;font-size:20px;line-height:1.25;user-select:text;-webkit-user-select:text}
+.bubble::before{content:"";position:absolute;left:-11px;bottom:26px;width:16px;height:16px;background:#fff;border-left:3px solid var(--line);border-bottom:3px solid var(--line);transform:rotate(45deg)}
+.bubble .ru{font-size:15px;line-height:1.3;margin-top:5px}
+.bubble.happy{background:var(--mint);border-color:var(--mint-deep)}
+.bubble.happy::before{background:var(--mint);border-color:var(--mint-deep)}
+.w.lit{background:var(--butter);border-radius:6px;box-shadow:0 0 0 3px var(--butter);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.listen{background:var(--berry);color:#fff;font-size:20px;min-height:54px;box-shadow:0 4px 0 #8f2154;width:100%}
+.listen:active{transform:translateY(3px);box-shadow:0 1px 0 #8f2154}
+.listen.talking{animation:talk .7s infinite alternate}
+.help{scroll-margin-top:84px;display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;min-height:66px}
+.hint{background:var(--butter);border-radius:18px;padding:6px 12px;font-weight:800;font-size:15px;line-height:1.15;min-height:54px;box-shadow:0 3px 0 #e2bf5b}
+.hint:active{transform:translateY(2px);box-shadow:0 1px 0 #e2bf5b}
+.hint small{display:block;font-size:13px;font-weight:600}
+.slot{min-width:0;font-size:15px;font-weight:600;line-height:1.28}
+.slot .chip{display:inline-block;background:var(--butter);border-radius:9px;padding:3px 9px;margin:2px 4px 2px 0;font-weight:700}
+.slot .tip{background:var(--pink-soft);border-radius:14px;padding:8px 11px}
+.help .btn{grid-column:1/-1}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;grid-auto-rows:minmax(118px,1fr);max-height:380px}
+.card{background:var(--card);border:3px solid var(--lav);border-radius:22px;padding:6px 6px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  box-shadow:0 4px 0 var(--lav);min-width:0}
+.card:active{transform:translateY(3px);box-shadow:0 1px 0 var(--lav)}
+.card svg{width:auto;height:76px;flex:1 1 76px;min-height:0;max-height:118px;max-width:100%}
+.card span{font-weight:800;font-size:18px;line-height:1.15}
+.card .ru{font-size:14px}
+.card.right{background:var(--mint);border-color:var(--mint-deep);box-shadow:0 4px 0 var(--mint-deep);animation:bump .5s}
+.card.shake{animation:shake .5s;border-color:#f49cc0;box-shadow:0 4px 0 #f49cc0}
+.over .card{cursor:default}
+.over .card:not(.right){opacity:.45}
+.heart{position:fixed;z-index:30;width:28px;height:28px;pointer-events:none;animation:fly 1.5s ease-out forwards}
+
+/* Closet */
+.closet{gap:12px;padding-top:0}
+.stage{position:sticky;top:calc(60px + env(safe-area-inset-top));z-index:10;background:var(--lav-soft);margin:0 -12px;padding:22px 12px 10px;border-bottom:3px solid var(--lav)}
+.try{display:grid;grid-template-columns:128px 1fr;gap:14px;align-items:center;min-height:138px}
+.try svg{width:128px;height:auto}
+.try h2{font-size:22px;font-weight:900;line-height:1.1}
+.try p{font-size:16px;font-weight:600;margin:3px 0 8px}
+.try .btn{width:100%;font-size:18px;min-height:52px}
+.always{display:block;font-size:14px;color:var(--plum-soft);font-weight:500}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cats button{background:#fff;border:3px solid var(--lav);border-radius:18px;padding:4px 2px;font-weight:800;font-size:14px}
+.cats button svg{width:46px;height:46px;margin:0 auto}
+.cats button[aria-pressed=true]{border-color:var(--berry);background:var(--pink-soft)}
+.closet h3{font-size:18px;font-weight:900;display:flex;gap:8px;align-items:baseline;margin-bottom:6px}
+.closet h3 .ru{font-size:14px}
+.items{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.item{background:var(--card);border:3px solid var(--lav);border-radius:18px;padding:6px 4px;font-size:14px;font-weight:700;line-height:1.15;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.item svg.pic{width:66px;height:46px}
+.item .ru{font-size:12px}
+.item .price{display:flex;align-items:center;gap:3px;font-weight:800;font-size:15px;margin-top:auto}
+.item .price svg{width:18px;height:18px}
+.item.sel{border-color:var(--berry)}
+.item.on{background:var(--mint);border-color:var(--mint-deep)}
+
+/* Words */
+.words{gap:14px}
+.words h2{font-size:26px;font-weight:900}
+.words ul{list-style:none;display:grid;gap:8px}
+.words li button{width:100%;min-height:54px;background:var(--card);border:3px solid var(--lav);border-radius:16px;display:grid;grid-template-columns:26px 1fr 1fr;gap:8px;align-items:center;text-align:left;padding:6px 12px;font-weight:800;font-size:17px}
+.words li button em{font-style:normal;font-weight:500;font-size:16px;color:var(--plum-soft)}
+.words li svg{width:24px;height:24px}
+.words .top{display:flex;gap:12px;align-items:center}
+
+/* Kitten life */
+.eye{animation:blink 4.6s infinite;transform-box:fill-box;transform-origin:center}
+.tail{animation:wag 2.4s ease-in-out infinite alternate;transform-origin:140px 180px}
+.joy{animation:hop .5s 3}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+@keyframes wag{from{transform:rotate(-5deg)}to{transform:rotate(7deg)}}
+@keyframes hop{50%{transform:translateY(-9px)}}
+@keyframes arrive{from{transform:translateX(-120%)}to{transform:none}}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+@keyframes bump{40%{transform:scale(1.07)}}
+@keyframes talk{to{filter:brightness(1.18)}}
+@keyframes shake{15%,55%{transform:translateX(-6px) rotate(-1deg)}35%,75%{transform:translateX(6px) rotate(1deg)}100%{transform:none}}
+@keyframes plus{0%{opacity:0;transform:translateY(14px)}25%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}
+@keyframes fly{0%{opacity:0;transform:translate(0,0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.25) rotate(var(--r))}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+.bubble.long{font-size:18px;line-height:1.22}
+@media (max-height:700px){.grid{grid-auto-rows:minmax(100px,1fr)}.card svg{height:62px;flex-basis:62px}}
+@media (max-height:620px){main.game{gap:7px;padding-top:15px;padding-bottom:8px}.scene{grid-template-columns:34% 1fr}.say{gap:7px}.help{min-height:58px}
+  .grid{grid-auto-rows:minmax(90px,1fr);gap:8px}.card{padding:3px 4px 5px}.card svg{height:52px;flex-basis:52px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="coins" id="coins" role="status" aria-label="Purr Points"><span id="coinIcon"></span><span id="pts">0</span><span class="plus" id="plus" aria-hidden="true">+10</span></div>
+    <button class="toggle" id="ruBtn" aria-pressed="false"><span lang="ru">Русский</span><i class="sw"></i></button>
+    <button class="tab" id="tabBtn"></button>
+  </header>
+  <main id="main"></main>
+</div>
+
+<script>
+'use strict';
+/* ---------- Drawing helpers ---------- */
+const INK='#5b3a66';
+const COL={pink:'#ff9ec4',blue:'#78b4f4',yellow:'#ffd95e',red:'#f0606f',green:'#84cd8d',purple:'#b28ce8',orange:'#ffa954',gray:'#b7b5c3',white:'#ffffff',brown:'#b98258',choc:'#94603f'};
+let uid=0;
+const p=(d,f='none',x='')=>`<path d="${d}" fill="${f}" ${x}/>`;
+const c=(x,y,r,f,a='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${a}/>`;
+const e=(x,y,rx,ry,f,a='')=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" ${a}/>`;
+const g=(t,s)=>`<g transform="${t}">${s}</g>`;
+const NS='stroke="none"';
+const shine=(d)=>p(d,'none','stroke="#fff" stroke-opacity=".75" stroke-width="4"');
+const svg=(inner,vb='0 0 100 100',cls='')=>`<svg class="${cls}" viewBox="${vb}" aria-hidden="true" focusable="false"><g stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${inner}</g></svg>`;
+const heartPath='M0 9 C-14 -1 -11 -12 -4.5 -11 C-1.5 -10.500 0 -7.500 0 -6 C0 -7.500 1.500 -10.500 4.500 -11 C11 -12 14 -1 0 9Z';
+const starPath='M0 -12 L3.6 -4.2 L12 -3.4 L5.700 2.300 L7.500 10.600 L0 6.300 L-7.500 10.600 L-5.700 2.300 L-12 -3.400 L-3.600 -4.200Z';
+
+/* ---------- Item icons ---------- */
+const oneBear=()=>c(32,20,9,COL.brown)+c(68,20,9,COL.brown)+e(50,72,25,23,COL.brown)+e(50,74,14,14,'#f1d3b3',NS)
+  +e(24,66,8,11,COL.brown)+e(76,66,8,11,COL.brown)+e(50,34,26,23,COL.brown)+e(50,42,12,9,'#f1d3b3',NS)
+  +c(40,31,3.2,INK,NS)+c(60,31,3.2,INK,NS)+e(50,38,4,3,INK,NS)+p('M50 41 V45 M45 46 Q50 50 55 46')+e(34,91,10,7,COL.brown)+e(66,91,10,7,COL.brown);
+const oneDuck=f=>p('M20 62 Q22 88 54 88 Q88 88 90 52 Q78 62 62 54 Q50 48 46 54Z',f)+c(38,38,19,f)+p('M21 36 Q8 34 7 42 Q9 49 22 47Z',COL.orange)
+  +c(35,33,3.2,INK,NS)+p('M52 66 Q64 78 76 66');
+const berry=()=>p('M50 90 Q20 66 26 42 Q32 30 50 36 Q68 30 74 42 Q80 66 50 90Z',COL.red)+p('M50 38 L34 26 L46 28 L50 16 L54 28 L66 26Z',COL.green)
+  +[[40,52],[58,50],[48,64],[60,66],[50,78]].map(a=>e(a[0],a[1],1.8,2.8,'#ffe9a6',NS)).join('');
+const cherry=()=>p('M50 54 Q50 30 66 16')+p('M66 16 Q82 10 86 24 Q72 30 66 16Z',COL.green)+c(48,68,21,'#d93a55')+shine('M37 62 Q40 55 47 54');
+const oneApple=f=>p('M50 34 Q34 22 22 36 Q12 56 28 78 Q40 92 50 84 Q60 92 72 78 Q88 56 78 36 Q66 22 50 34Z',f)+p('M50 34 Q49 22 55 14')+p('M56 22 Q70 8 80 18 Q70 30 56 22Z',COL.green)+shine('M28 50 Q28 42 35 39');
+const spread=(n,fn)=>{const at=n===2?[[4,20,.52],[45,20,.52]]:[[24,0,.52],[1,44,.52],[47,44,.52]];return at.map(a=>g(`translate(${a[0]} ${a[1]}) scale(${a[2]})`,fn())).join('')};
+const pair=(fn,flip)=>g('translate(-2 8) scale(.62)',fn())+(flip?g('translate(102 30) scale(-.62 .62)',fn()):g('translate(38 30) scale(.62)',fn()));
+const pattern=(kind,shape)=>{if(!kind)return'';const id='k'+(++uid);let s='';
+  if(kind==='dots')for(let y=20;y<96;y+=15)for(let x=12+((y/15|0)%2)*8;x<96;x+=16)s+=c(x,y,3.7,'#fff',NS);
+  else for(let y=24;y<96;y+=14)s+=`<rect x="0" y="${y}" width="100" height="6" fill="#fff" ${NS}/>`;
+  return `<clipPath id="${id}"><path d="${shape}"/></clipPath><g clip-path="url(#${id})">${s}</g>`+p(shape)};
+const at=(s,inner)=>g(`translate(${50-50*s} ${50-50*s}) scale(${s})`,inner);
+const box=(f,inside,on)=>on
+  ? g('translate(23 0) scale(.54)',on)+`<rect x="18" y="58" width="64" height="34" rx="3" fill="${f}"/><rect x="13" y="50" width="74" height="13" rx="4" fill="${f}"/>`+p('M45 63 H55 V74 H45Z','#fff')
+  : p('M14 56 L24 44 H76 L86 56Z',INK)+g('translate(18 6) scale(.64)',inside)+`<rect x="14" y="56" width="72" height="36" rx="4" fill="${f}"/>`+p('M14 56 L4 66 M86 56 L96 66','none','stroke-width="4"')+c(50,74,7,'#fff');
+
+const I={
+  cupcake:f=>svg(p('M28 56 H72 L65 88 Q64 91 61 91 H39 Q36 91 35 88Z','#ffe3b8')+p('M41 60 L44 89 M59 60 L56 89')+p('M22 60 Q12 48 27 43 Q24 28 41 28 Q50 10 61 27 Q77 27 73 43 Q88 48 78 60 Q70 66 62 60 Q50 68 38 60 Q30 66 22 60Z',f)
+    +p('M36 42 l5 3 M54 34 l4 -3 M62 48 l5 -2 M46 52 l1 -5','none','stroke="#fff" stroke-width="4"')),
+  apple:f=>svg(oneApple(f)),
+  cheese:()=>svg(p('M10 58 L68 24 Q88 32 90 58Z','#ffe58a')+p('M10 58 H90 V82 H10Z',COL.yellow)+c(30,70,6,'#f3bd3c')+c(56,74,4.5,'#f3bd3c')+c(74,68,6,'#f3bd3c')+e(62,44,7,4.5,'#f3bd3c')),
+  scarf:f=>svg(p('M54 48 L76 46 L82 84 L60 88Z',f)+p('M63 88 l1 7 M70 86 l1 7 M77 85 l1 7')+p('M18 30 Q50 10 82 30 Q88 44 80 54 Q50 70 20 54 Q12 44 18 30Z',f)+e(50,33,23,8,'#fff','fill-opacity=".45"')
+    +p('M60 62 L78 59 M62 74 L80 71','none','stroke="#fff" stroke-width="5"')),
+  hat:f=>svg(c(50,18,10,'#fff')+p('M20 66 Q18 26 50 26 Q82 26 80 66Z',f)+p('M36 34 Q32 46 33 62 M50 28 V62 M64 34 Q68 46 67 62','none','stroke-opacity=".35"')+`<rect x="13" y="60" width="74" height="21" rx="10" fill="#fff"/>`+p('M28 65 V76 M42 65 V76 M58 65 V76 M72 65 V76','none','stroke-opacity=".3"')),
+  mittens:f=>svg(pair(()=>p('M28 70 V38 Q28 16 47 16 Q66 16 66 38 V46 Q72 36 81 40 Q90 46 82 56 L66 70Z',f)+`<rect x="23" y="70" width="48" height="17" rx="7" fill="#fff"/>`+g('translate(47 44)',p(heartPath,'#fff',NS)),true)),
+  socks:f=>svg(pair(()=>p('M30 22 H58 V54 L82 68 Q94 78 84 88 Q76 95 64 90 L36 76 Q30 72 30 62Z',f)+`<rect x="26" y="10" width="36" height="15" rx="6" fill="#fff"/>`+p('M31 38 H57 M31 50 H57','none','stroke="#fff" stroke-width="5"'))),
+  dress:(f,k)=>{const d='M36 14 L42 14 Q50 26 58 14 L64 14 L70 28 L62 46 L86 84 Q50 97 14 84 L38 46 L30 28Z';return svg(p(d,f)+pattern(k,d)+p('M38 46 Q50 51 62 46','none','stroke-width="4"'))},
+  tshirt:(f,k)=>{const d='M34 18 Q50 32 66 18 L92 34 L81 53 L72 48 V86 H28 V48 L19 53 L8 34Z';return svg(p(d,f)+pattern(k,d))},
+  ball:f=>svg(c(50,50,36,f)+p('M20 30 Q44 50 20 70 M80 30 Q56 50 80 70','none','stroke="#fff" stroke-width="6"')+c(50,50,36,'none')+g('translate(50 50) scale(.85)',p(starPath,'#fff',NS))),
+  duck:f=>svg(oneDuck(f)),
+  yarn:f=>svg(p('M70 74 Q92 82 80 92 Q58 98 34 90')+c(48,46,34,f)+p('M22 28 Q48 34 72 70 M16 44 Q40 46 58 78 M36 16 Q62 26 80 56','none','stroke-opacity=".55"')+p('M18 60 Q44 54 70 22 M28 72 Q56 64 79 36','none','stroke="#fff" stroke-opacity=".8"')),
+  kite:f=>svg(p('M48 72 Q36 82 50 87 Q64 92 54 98')+p('M50 6 L80 36 L48 74 L20 36Z',f)+p('M50 6 L80 36 H50Z','#fff','fill-opacity=".55"')+p('M20 36 L48 74 L49 36Z','#fff','fill-opacity=".55"')+p('M50 6 L48 74 M20 36 H80')+p('M50 87 l-11 -5 v10z M50 87 l11 -4 v10z',COL.yellow)),
+  milk:()=>svg(p('M38 12 H62 V28 Q75 36 75 50 V84 Q75 92 67 92 H33 Q25 92 25 84 V50 Q25 36 38 28Z','#eaf3ff')+p('M27 48 Q38 42 50 48 Q62 54 73 48 V84 Q73 90 67 90 H33 Q27 90 27 84Z','#fff',NS)+p('M38 12 H62 V28 Q75 36 75 50 V84 Q75 92 67 92 H33 Q25 92 25 84 V50 Q25 36 38 28Z')+`<rect x="35" y="6" width="30" height="11" rx="4" fill="${COL.blue}"/>`
+    +e(50,74,8,6.5,COL.blue,NS)+c(40,66,3.4,COL.blue,NS)+c(47,61,3.4,COL.blue,NS)+c(54,61,3.4,COL.blue,NS)+c(60,66,3.4,COL.blue,NS)),
+  juice:()=>svg(p('M58 40 L68 6 H80')+p('M26 26 H74 L67 92 H33Z','#fff')+p('M28 40 H72 L66.500 90 H33.500Z',COL.orange,NS)+p('M26 26 H74 L67 92 H33Z')+c(26,28,14,COL.orange)+c(26,28,9,'#ffd9a3',NS)+p('M26 19 V37 M17 28 H35 M20 22 L32 34 M32 22 L20 34','none',`stroke="${COL.orange}" stroke-width="2"`)
+    +`<rect x="42" y="46" width="13" height="13" rx="3" fill="#fff" fill-opacity=".6" transform="rotate(14 48 52)" stroke-width="2"/>`),
+  tea:()=>svg(e(46,87,38,7,'#fff')+p('M72 52 Q92 48 90 62 Q88 76 68 74')+p('M16 46 H76 V60 Q76 86 46 86 Q16 86 16 60Z',COL.pink)+e(46,46,30,8,'#fff')+e(46,47,24,5,'#c98242',NS)+p('M32 34 Q26 26 32 20 Q38 14 32 6 M46 34 Q40 26 46 20 Q52 14 46 6 M60 34 Q54 26 60 20 Q66 14 60 6','none','stroke="#a58bb0" stroke-width="4"')+g('translate(46 68)',p(heartPath,'#fff',NS))),
+  icecream:()=>svg(p('M30 50 L50 94 L70 50Z','#f0bd7c')+p('M37 64 L62 54 M43 78 L66 62 M62 68 L38 54','none','stroke-opacity=".4"')+c(35,42,17,COL.pink)+c(65,42,17,'#a9e2c6')+c(50,24,17,'#fff3cf')+shine('M40 20 Q42 14 48 13')),
+  fish:(f,s=1)=>svg(at(s,p('M70 50 L94 28 Q88 50 94 72Z',f)+p('M40 32 Q52 14 64 34Z',f)+e(42,50,36,23,f)+p('M34 34 Q44 50 34 66')+c(22,45,4,INK,NS)+p('M10 56 Q16 60 20 57')+p('M48 42 Q54 47 48 52 M60 42 Q66 47 60 52 M54 54 Q60 58 54 63','none','stroke="#fff" stroke-width="3.5"'))),
+  mouse:(f,s=1)=>svg(at(s,p('M82 72 Q98 70 92 52 Q86 38 96 28','none',`stroke="${INK}" stroke-width="4"`)+p('M8 68 Q26 36 56 38 Q86 42 86 70 Q86 80 76 80 H20 Q8 78 8 68Z',f)+c(44,38,13,f)+c(44,38,7,COL.pink,NS)+c(28,58,3.6,INK,NS)+c(8,68,4.5,COL.pink)+p('M18 68 L30 66 M18 72 L30 73','none','stroke-width="2"')+p('M64 80 Q58 66 70 60'))),
+  bear:(s=1)=>svg(at(s,oneBear())),
+  strawberries:n=>svg(spread(n,berry)), cherries:n=>svg(spread(n,cherry)), apples:n=>svg(spread(n,()=>oneApple(COL.green))),
+  umbrella:f=>svg(p('M50 14 V80 Q50 92 60 92 Q69 92 69 82','none','stroke-width="4.5"')+p('M8 54 Q12 14 50 14 Q88 14 92 54 Q82 44 71 54 Q61 44 50 54 Q39 44 29 54 Q18 44 8 54Z',f)+p('M29 54 Q32 26 50 14 Q68 26 71 54','none','stroke-opacity=".5"')+p('M50 14 V6')),
+  boots:f=>svg(pair(()=>p('M28 14 H60 V54 Q90 58 90 78 V86 H28Z',f)+`<rect x="24" y="84" width="70" height="10" rx="4" fill="#fff"/><rect x="24" y="10" width="40" height="12" rx="5" fill="#fff"/>`+shine('M38 34 V60'))),
+  boxIn:(f,w)=>svg(box(f,w==='duck'?oneDuck(COL.yellow):oneBear())), boxOn:f=>svg(box(f,null,oneBear())),
+  cake:(f,ch)=>svg(e(50,87,44,7,'#fff')+p('M16 50 V78 Q50 94 84 78 V50Z',f)+e(50,50,34,11,'#fff')+p('M16 50 V60 Q22 70 28 60 Q34 74 41 64 Q50 78 59 64 Q66 74 72 60 Q78 70 84 60 V50','#fff')+e(50,50,34,11,f==='#94603f'?'#fff1df':'#ffe3ee')
+    +`<rect x="46.500" y="22" width="7" height="26" rx="2" fill="${COL.blue}"/>`+p('M50 21 Q43 14 50 5 Q57 14 50 21Z',COL.yellow)+(ch?c(27,45,7.5,'#d93a55')+c(73,45,7.5,'#d93a55')+c(38,53,7.5,'#d93a55')+c(63,53,7.5,'#d93a55')+p('M27 38 q1 -8 7 -10 M73 38 q-1 -8 -7 -10'):'')),
+  cookie:()=>svg(c(50,50,36,'#e5b276')+[[36,36],[60,32],[70,52],[52,54],[34,60],[56,74]].map(a=>c(a[0],a[1],5,COL.choc,'stroke-width="2"')).join(''))
+};
+const COIN=svg(c(50,50,42,COL.yellow,'stroke-width="6"')+e(50,63,16,13,COL.orange,NS)+c(28,48,7,COL.orange,NS)+c(42,32,7,COL.orange,NS)+c(58,32,7,COL.orange,NS)+c(72,48,7,COL.orange,NS));
+const HEART=(f='#f0608f')=>svg(g('translate(50 52) scale(3.500)',p(heartPath,f,'stroke-width="1.200"')));
+const HOME=svg(p('M12 50 L50 14 L88 50','none','stroke-width="8"')+p('M24 46 V86 H76 V46','#fff','stroke-width="7"')+p('M42 86 V62 H58 V86','none','stroke-width="7"'));
+
+/* ---------- Accessories (drawn around 0,0) ---------- */
+const bow=(f,dots)=>p('M0 0 Q-14 -24 -32 -18 Q-38 0 -32 18 Q-14 22 0 0Z',f)+p('M0 0 Q14 -24 32 -18 Q38 0 32 18 Q14 22 0 0Z',f)
+  +(dots?[[-24,-8],[-25,8],[-14,1],[24,-8],[25,8],[14,1]].map(a=>c(a[0],a[1],3,'#fff',NS)).join(''):'')+`<rect x="-8" y="-9" width="16" height="18" rx="6" fill="${f}"/>`;
+const flower=(x,y,f)=>g(`translate(${x} ${y})`,[0,72,144,216,288].map(a=>g(`rotate(${a})`,c(0,-6.5,5,f,'stroke-width="2"'))).join('')+c(0,0,4,COL.yellow,'stroke-width="2"'));
+const lens={round:t=>c(0,0,20,t),heart:t=>p(heartPath,t,'transform="translate(0 1) scale(2)" stroke-width="1.700"'),star:t=>p(starPath,t,'transform="scale(2.150)" stroke-width="1.600"')};
+const glasses=(k,f)=>{const side=x=>g(`translate(${x} 0)`,`<g fill-opacity=".5">${lens[k](f)}</g>`);
+  return `<g stroke="${k==='round'?'#8a4fc0':'#c43576'}" stroke-width="4">`+p('M-9 -3 Q0 -10 9 -3')+side(-26)+side(26)+'</g>'};
+const SHOP=[
+  {id:'bow-pink',slot:'bow',en:'pink bow',ru:'розовый бант',cost:20,d:()=>bow(COL.pink)},
+  {id:'bow-blue',slot:'bow',en:'blue bow',ru:'синий бант',cost:30,d:()=>bow(COL.blue)},
+  {id:'bow-dots',slot:'bow',en:'dotted bow',ru:'бант в горошек',cost:40,d:()=>bow(COL.red,true)},
+  {id:'crown-flower',slot:'crown',en:'flower crown',ru:'венок из цветов',cost:50,d:()=>flower(-40,8,COL.pink)+flower(40,8,COL.pink)+flower(-22,-3,COL.purple)+flower(22,-3,COL.purple)+flower(0,-7,'#fff')},
+  {id:'crown-silver',slot:'crown',en:'silver crown',ru:'серебряная корона',cost:60,d:()=>p('M-34 8 Q-32 -8 -18 -8 Q-10 -28 0 -28 Q10 -28 18 -8 Q32 -8 34 8 Q0 -4 -34 8Z','#e4e6f2')+g('translate(0 -13)',p(heartPath,COL.pink,'transform="scale(.8)"'))+c(-20,-1,3,COL.blue,'stroke-width="2"')+c(20,-1,3,COL.blue,'stroke-width="2"')},
+  {id:'crown-gold',slot:'crown',en:'golden crown',ru:'золотая корона',cost:80,d:()=>p('M-31 9 L-36 -20 L-17 -7 L0 -30 L17 -7 L36 -20 L31 9 Q0 0 -31 9Z',COL.yellow)+c(-36,-21,4,COL.red)+c(0,-31,4.5,COL.red)+c(36,-21,4,COL.red)+c(0,-5,4.5,COL.blue)+c(-17,-1,3,COL.pink)+c(17,-1,3,COL.pink)},
+  {id:'glasses-round',slot:'glasses',en:'round glasses',ru:'круглые очки',cost:30,d:()=>glasses('round','#e8dcff')},
+  {id:'glasses-heart',slot:'glasses',en:'heart glasses',ru:'очки-сердечки',cost:50,d:()=>glasses('heart','#ff9ec4')},
+  {id:'glasses-star',slot:'glasses',en:'star glasses',ru:'очки-звёздочки',cost:60,d:()=>glasses('star','#ffd95e')}
+];
+const SECTIONS=[['bow','Bows','Бантики'],['crown','Crowns','Короны'],['glasses','Glasses','Очки']];
+const SHOP_VB={bow:'-42 -27 84 54',crown:'-52 -40 104 60',glasses:'-54 -30 108 60'};
+const byId=Object.fromEntries(SHOP.map(s=>[s.id,s]));
+
+/* ---------- Kittens ---------- */
+const CATS={
+  mochi:{name:'Mochi',fur:'#fffaf0',tip:'#ffcf9f',iris:'#5b3a66'},
+  bella:{name:'Bella',fur:'#ffc795',tip:'#ffc795',mark:'#ee9a5c',iris:'#3f7d55'},
+  luna:{name:'Luna',fur:'#c6b9ea',tip:'#c6b9ea',iris:'#4b2e8a'},
+  cleo:{name:'Cleo',fur:'#fbead7',tip:'#ab8372',iris:'#2f78c4'}
+};
+function kitten(key,o={}){
+  const k=CATS[key],id='h'+(++uid),w=o.worn||{};
+  const ear=(d,f,inn)=>p(d,f)+p(inn,'#ffb3cd',NS);
+  const L=ear('M42 78 L40 22 Q43 13 52 19 L92 46Z',key==='cleo'?k.tip:k.fur,'M51 60 L50 32 L73 47Z');
+  const R=ear('M158 78 L160 22 Q157 13 148 19 L108 46Z',key==='mochi'||key==='cleo'?k.tip:k.fur,'M149 60 L150 32 L127 47Z');
+  let marks='';
+  if(key==='mochi')marks=c(150,72,36,k.tip,NS);
+  if(key==='bella')marks=p('M100 38 V62 M82 42 L85 60 M118 42 L115 60 M34 92 H50 M36 106 L50 103 M166 92 H150 M164 106 L150 103','none',`stroke="${k.mark}" stroke-width="7"`);
+  if(key==='cleo')marks=e(100,120,34,27,k.tip,NS+' opacity=".55"');
+  if(key==='luna')marks=p('M103 54 A11 11 0 1 0 110 72 A9 9 0 1 1 103 54Z','#ffe58a','stroke-width="2"');
+  const eye=x=>o.happy?p(`M${x-10} 101 Q${x} 87 ${x+10} 101`,'none','stroke-width="4.500"')
+    :`<g class="eye">${e(x,98,10.5,12.5,k.iris,NS)}${e(x,99,6,8.5,'#2d1838',NS)}${c(x+3.5,93,3.6,'#fff',NS)}${c(x-3,103,1.8,'#fff',NS)}</g>`;
+  const mouth=o.happy?p('M88 118 Q100 124 112 118 Q110 136 100 136 Q90 136 88 118Z','#e0557f'):p('M100 117 Q93 127 85 120 M100 117 Q107 127 115 120');
+  const body=p('M62 206 Q46 150 100 144 Q154 150 138 206Z',k.fur)+e(100,184,22,24,'#fff','stroke="none" opacity=".75"')
+    +(key==='bella'?p('M58 172 H70 M57 186 H69 M142 172 H130 M143 186 H131','none',`stroke="${k.mark}" stroke-width="6"`):'')
+    +e(80,204,16,10,k.tip)+e(120,204,16,10,key==='mochi'?k.fur:k.tip);
+  const all=`<g class="tail">${p('M136 190 Q180 190 174 154 Q170 138 182 130','none',`stroke="${INK}" stroke-width="21"`)}${p('M136 190 Q180 190 174 154 Q170 138 182 130','none',`stroke="${k.tip}" stroke-width="15"`)}</g>`
+    +body+L+R+e(100,96,66,56,k.fur)
+    +`<clipPath id="${id}"><ellipse cx="100" cy="96" rx="65" ry="55"/></clipPath><g clip-path="url(#${id})">${marks}</g>`+e(100,96,66,56,'none')
+    +e(56,116,10,6.5,'#ffa9c6','stroke="none" opacity=".8"')+e(144,116,10,6.5,'#ffa9c6','stroke="none" opacity=".8"')
+    +eye(74)+eye(126)+mouth+p('M94 110 H106 L100 117Z','#ef7ba3','stroke-width="2"')
+    +p('M28 104 L10 100 M28 113 L10 116 M172 104 L190 100 M172 113 L190 116','none','stroke-width="2.200"')
+    +(w.glasses?g('translate(100 98)',byId[w.glasses].d()):'')
+    +(w.crown?g('translate(100 41)',byId[w.crown].d()):'')
+    +(w.bow?g('translate(152 45) rotate(22) scale(.92)',byId[w.bow].d()):'');
+  return svg(all,o.face?'4 4 192 152':'0 0 200 216',o.happy?'joy':'');
+}
+
+/* ---------- 15 orders. First option is the right one ---------- */
+const O=(icon,en,ru,full,tip)=>({icon,en,ru,full,tip});
+const LEVELS=[
+ {cat:'mochi',en:'I want a sweet pink cupcake!',ru:'Я хочу сладкий розовый кекс!',hints:[['pink','розовый'],['sweet','сладкий'],['cupcake','кекс']],opts:[
+  O(()=>I.cupcake(COL.pink),'cupcake','кекс','pink cupcake'),
+  O(()=>I.cupcake(COL.blue),'cupcake','кекс','blue cupcake','Это синий кекс, а котёнок просил розовый (pink)!'),
+  O(()=>I.apple(COL.red),'apple','яблоко','red apple','Это яблоко (apple), а котёнок просил кекс (cupcake)!'),
+  O(()=>I.cheese(),'cheese','сыр','yellow cheese','Сыр не сладкий! Котёнок просил сладкий кекс (sweet cupcake).')]},
+ {cat:'bella',en:'Please give me the warm blue scarf.',ru:'Пожалуйста, дай мне тёплый синий шарф.',hints:[['scarf','шарф'],['warm','тёплый'],['blue','синий']],opts:[
+  O(()=>I.scarf(COL.blue),'scarf','шарф','blue scarf'),
+  O(()=>I.scarf(COL.pink),'scarf','шарф','pink scarf','Это розовый шарф, а котёнок просил синий (blue)!'),
+  O(()=>I.hat(COL.blue),'hat','шапка','blue hat','Цвет верный! Но это шапка (hat), а нужен шарф (scarf).'),
+  O(()=>I.socks(COL.blue),'socks','носки','blue socks','Цвет верный! Но это носки (socks), а нужен шарф (scarf).')]},
+ {cat:'luna',en:'Can I have the yellow ball?',ru:'Можно мне жёлтый мячик?',hints:[['ball','мячик'],['yellow','жёлтый']],opts:[
+  O(()=>I.ball(COL.yellow),'ball','мячик','yellow ball'),
+  O(()=>I.ball(COL.red),'ball','мячик','red ball','Это красный мячик, а котёнок просил жёлтый (yellow)!'),
+  O(()=>I.duck(COL.yellow),'duck','уточка','yellow duck','Цвет верный! Но это уточка (duck), а нужен мячик (ball).'),
+  O(()=>I.kite(COL.purple),'kite','воздушный змей','purple kite','Это воздушный змей (kite), а котёнок просил мячик (ball)!')]},
+ {cat:'cleo',en:'I am thirsty. Can I have some milk?',ru:'Я хочу пить. Можно мне молока?',hints:[['milk','молоко'],['thirsty','хочется пить']],opts:[
+  O(()=>I.milk(),'milk','молоко','milk'),
+  O(()=>I.juice(),'juice','сок','orange juice','Это сок (juice), а котёнок просил молоко (milk)!'),
+  O(()=>I.fish(COL.blue),'fish','рыбка','blue fish','Рыбку не выпьешь! Котёнок хочет пить (thirsty) и просит молоко.'),
+  O(()=>I.cookie(),'cookie','печенье','cookie','Это печенье (cookie). Котёнок хочет пить и просит молоко (milk)!')]},
+ {cat:'mochi',en:'I want to wear the red hat.',ru:'Я хочу надеть красную шапку.',hints:[['hat','шапка'],['wear','надеть, носить'],['red','красный']],opts:[
+  O(()=>I.hat(COL.red),'hat','шапка','red hat'),
+  O(()=>I.hat(COL.green),'hat','шапка','green hat','Это зелёная шапка, а котёнок просил красную (red)!'),
+  O(()=>I.socks(COL.red),'socks','носки','red socks','Носки надевают на лапки! А котёнок просил шапку (hat).'),
+  O(()=>I.tshirt(COL.red),'T-shirt','футболка','red T-shirt','Цвет верный! Но это футболка (T-shirt), а нужна шапка (hat).')]},
+ {cat:'bella',en:'I am so hungry! I want the big orange fish.',ru:'Я очень хочу есть! Хочу большую оранжевую рыбку.',hints:[['big','большой'],['hungry','голодный'],['orange','оранжевый']],opts:[
+  O(()=>I.fish(COL.orange),'fish','рыбка','big orange fish'),
+  O(()=>I.fish(COL.orange,.5),'fish','рыбка','small orange fish','Эта рыбка маленькая (small), а котёнок просил большую (big)!'),
+  O(()=>I.fish(COL.blue),'fish','рыбка','big blue fish','Это синяя рыбка, а котёнок просил оранжевую (orange)!'),
+  O(()=>I.cheese(),'cheese','сыр','cheese','Это сыр (cheese), а котёнок просил рыбку (fish)!')]},
+ {cat:'luna',en:'Let\u2019s play with the purple yarn!',ru:'Давай поиграем с фиолетовым клубком!',hints:[['yarn','пряжа, клубок'],['purple','фиолетовый'],['play','играть']],opts:[
+  O(()=>I.yarn(COL.purple),'yarn','клубок','purple yarn'),
+  O(()=>I.yarn(COL.green),'yarn','клубок','green yarn','Это зелёный клубок, а котёнок просил фиолетовый (purple)!'),
+  O(()=>I.ball(COL.purple),'ball','мячик','purple ball','Тоже круглый! Но это мячик (ball), а нужен клубок (yarn).'),
+  O(()=>I.kite(COL.purple),'kite','воздушный змей','purple kite','Цвет верный! Но это воздушный змей (kite), а нужен клубок (yarn).')]},
+ {cat:'cleo',en:'It is cold today. I need the green mittens.',ru:'Сегодня холодно. Мне нужны зелёные варежки.',hints:[['mittens','варежки'],['cold','холодно'],['need','нужно']],opts:[
+  O(()=>I.mittens(COL.green),'mittens','варежки','green mittens'),
+  O(()=>I.mittens(COL.red),'mittens','варежки','red mittens','Это красные варежки, а котёнок просил зелёные (green)!'),
+  O(()=>I.socks(COL.green),'socks','носки','green socks','Это носки (socks), их тоже две штуки! А нужны варежки (mittens).'),
+  O(()=>I.tshirt(COL.green),'T-shirt','футболка','green T-shirt','В футболке холодно! Котёнок просил варежки (mittens).')]},
+ {cat:'mochi',en:'I would like a cup of hot tea, please.',ru:'Мне, пожалуйста, чашку горячего чая.',hints:[['hot','горячий'],['cup','чашка'],['would like','хотелось бы']],opts:[
+  O(()=>I.tea(),'tea','чай','hot tea'),
+  O(()=>I.icecream(),'ice cream','мороженое','ice cream','Брр, мороженое холодное (cold)! А котёнок просил горячий (hot) чай.'),
+  O(()=>I.juice(),'juice','сок','cold juice','Это холодный сок (juice), а котёнок просил горячий чай (hot tea)!'),
+  O(()=>I.milk(),'milk','молоко','milk','Это молоко (milk), а котёнок просил чай (tea)!')]},
+ {cat:'bella',en:'My favorite toy is the small gray mouse.',ru:'Моя любимая игрушка — маленькая серая мышка.',hints:[['small','маленький'],['mouse','мышка'],['favorite','любимый']],opts:[
+  O(()=>I.mouse(COL.gray,.52),'mouse','мышка','small gray mouse'),
+  O(()=>I.mouse(COL.gray),'mouse','мышка','big gray mouse','Эта мышка большая (big), а котёнок любит маленькую (small)!'),
+  O(()=>I.mouse(COL.pink,.52),'mouse','мышка','small pink mouse','Это розовая мышка, а котёнок любит серую (gray)!'),
+  O(()=>I.bear(.62),'teddy bear','плюшевый мишка','small teddy bear','Это мишка (teddy bear), а котёнок просил мышку (mouse)!')]},
+ {cat:'luna',en:'I love the yellow dress with white dots!',ru:'Мне очень нравится жёлтое платье в белый горошек!',hints:[['dots','горошек'],['dress','платье'],['white','белый']],opts:[
+  O(()=>I.dress(COL.yellow,'dots'),'dress','платье','yellow dress with white dots'),
+  O(()=>I.dress(COL.yellow,'stripes'),'dress','платье','yellow dress with white stripes','Это платье в полоску (stripes), а котёнку нравится в горошек (dots)!'),
+  O(()=>I.dress(COL.pink,'dots'),'dress','платье','pink dress with white dots','Это розовое платье, а котёнку нравится жёлтое (yellow)!'),
+  O(()=>I.tshirt(COL.yellow,'dots'),'T-shirt','футболка','yellow T-shirt with white dots','Горошек верный! Но это футболка (T-shirt), а нужно платье (dress).')]},
+ {cat:'cleo',en:'Can I have three red strawberries?',ru:'Можно мне три красные клубнички?',hints:[['strawberries','клубника'],['three','три']],opts:[
+  O(()=>I.strawberries(3),'strawberries','клубника','three strawberries'),
+  O(()=>I.strawberries(2),'strawberries','клубника','two strawberries','Посчитай: здесь две (two), а котёнок просил три (three)!'),
+  O(()=>I.cherries(3),'cherries','вишни','three cherries','Их три, и они красные! Но это вишни (cherries), а нужна клубника (strawberries).'),
+  O(()=>I.apples(3),'apples','яблоки','three green apples','Это зелёные яблоки (apples), а котёнок просил клубнику (strawberries)!')]},
+ {cat:'mochi',en:'It is raining! Where is my purple umbrella?',ru:'Идёт дождь! Где мой фиолетовый зонтик?',hints:[['umbrella','зонтик'],['raining','идёт дождь'],['Where','где']],opts:[
+  O(()=>I.umbrella(COL.purple),'umbrella','зонтик','purple umbrella'),
+  O(()=>I.umbrella(COL.yellow),'umbrella','зонтик','yellow umbrella','Это жёлтый зонтик, а котёнок ищет фиолетовый (purple)!'),
+  O(()=>I.boots(COL.purple),'boots','сапожки','purple boots','Сапожки (boots) тоже для дождя! Но котёнок ищет зонтик (umbrella).'),
+  O(()=>I.hat(COL.purple),'hat','шапка','purple hat','Цвет верный! Но это шапка (hat), а нужен зонтик (umbrella).')]},
+ {cat:'bella',en:'My teddy bear is in the blue box. Can you find it?',ru:'Мой плюшевый мишка в синей коробке. Найдёшь его?',hints:[['in','в, внутри'],['box','коробка'],['find','найти']],opts:[
+  O(()=>I.boxIn(COL.blue),'teddy bear','плюшевый мишка','teddy bear in the blue box'),
+  O(()=>I.boxOn(COL.blue),'teddy bear','плюшевый мишка','teddy bear on the blue box','Этот мишка сидит на коробке (on), а нужен тот, что внутри (in)!'),
+  O(()=>I.boxIn(COL.pink),'teddy bear','плюшевый мишка','teddy bear in the pink box','Эта коробка розовая, а котёнок сказал: синяя (blue)!'),
+  O(()=>I.boxIn(COL.blue,'duck'),'duck','уточка','duck in the blue box','Коробка верная! Но там уточка (duck), а нужен мишка (teddy bear).')]},
+ {cat:'luna',en:'It is my birthday! I want a chocolate cake without cherries.',ru:'У меня день рождения! Хочу шоколадный торт без вишен.',hints:[['without','без'],['birthday','день рождения'],['cherries','вишни']],opts:[
+  O(()=>I.cake(COL.choc),'cake','торт','chocolate cake without cherries'),
+  O(()=>I.cake(COL.choc,true),'cake','торт','chocolate cake with cherries','Этот торт с вишнями (with), а котёнок просил без вишен (without)!'),
+  O(()=>I.cake(COL.pink),'cake','торт','pink cake without cherries','Вишен нет, верно! Но торт розовый, а нужен шоколадный (chocolate).'),
+  O(()=>I.cookie(),'cookie','печенье','cookie','Это печенье (cookie), а котёнок просил торт (cake)!')]}
+];
+const PRAISE=[['Purr-fect! Thank you!','Мур-р, отлично! Спасибо!','Perfect! Thank you!'],['Great job! I love it!','Молодец! Мне очень нравится!'],['Meow! You are so kind!','Мяу! Ты такая добрая!'],['Wow! That is just right!','Ух ты! Именно то, что нужно!'],['You are a star! Thank you!','Ты звезда! Спасибо!']];
+const WORDS={};LEVELS.forEach(l=>l.hints.forEach(([w,r])=>{WORDS[w.toLowerCase()]=r}));
+
+/* ---------- Saved progress ---------- */
+const KEY='purrfect-cat-cafe-v1',N=LEVELS.length;
+const plain=()=>LEVELS.map((_,i)=>i);
+function load(){
+  const d={points:0,owned:[],worn:{},mastered:[],met:[],pos:0,order:plain(),ru:false};
+  try{
+    const s=JSON.parse(localStorage.getItem(KEY));
+    if(!s||typeof s!=='object')return d;
+    if(Number.isFinite(s.points)&&s.points>=0)d.points=Math.floor(s.points);
+    if(Array.isArray(s.owned))d.owned=s.owned.filter(i=>byId[i]);
+    for(const k in CATS){const w=s.worn&&s.worn[k];if(w)for(const [slot] of SECTIONS)if(byId[w[slot]]&&byId[w[slot]].slot===slot&&d.owned.includes(w[slot]))(d.worn[k]=d.worn[k]||{})[slot]=w[slot]}
+    for(const f of ['mastered','met'])if(Array.isArray(s[f]))d[f]=s[f].filter(w=>WORDS[w]);
+    if(Array.isArray(s.order)&&[...s.order].sort((a,b)=>a-b).join()===plain().join())d.order=s.order;
+    if(Number.isInteger(s.pos)&&s.pos>=0&&s.pos<=N)d.pos=s.pos;
+    d.ru=!!s.ru;
+  }catch(err){}
+  return d;
+}
+const S=load();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(err){}};
+const add=(list,w)=>{if(!list.includes(w))list.push(w)};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- Sound. Everything starts inside a tap, as iOS Safari requires ---------- */
+let ctx=null;
+function audio(){
+  try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;if(!ctx)ctx=new A();if(ctx.state!=='running')ctx.resume();return ctx}catch(err){return null}
+}
+function notes(list,type='triangle',vol=.2){
+  const a=audio();if(!a)return;const t0=a.currentTime+.03;
+  for(const [f,at,len] of list){const o=a.createOscillator(),v=a.createGain();o.type=type;o.frequency.value=f;
+    v.gain.setValueAtTime(.0001,t0+at);v.gain.exponentialRampToValueAtTime(vol,t0+at+.02);v.gain.exponentialRampToValueAtTime(.0001,t0+at+len);
+    o.connect(v);v.connect(a.destination);o.start(t0+at);o.stop(t0+at+len+.05)}
+}
+const chime=()=>notes([[523.25,0,.35],[659.25,.1,.35],[783.99,.2,.35],[1046.5,.3,.7],[1318.5,.42,.6]]);
+const boop=()=>notes([[330,0,.18],[262,.13,.25]],'sine',.16);
+const sparkle=()=>notes([[784,0,.2],[988,.08,.2],[1175,.16,.2],[1568,.24,.5]]);
+const synth=window.speechSynthesis;let voice=null,talking=null;
+function pickVoice(){
+  if(!synth)return;const all=synth.getVoices().filter(v=>/^en[-_]US/i.test(v.lang));
+  voice=['Samantha','Ava','Allison','Google US English'].map(n=>all.find(v=>v.name.startsWith(n))).find(Boolean)||all[0]||null;
+}
+pickVoice();if(synth&&synth.addEventListener)synth.addEventListener('voiceschanged',pickVoice);
+function speak(text,btn){
+  if(!synth||!window.SpeechSynthesisUtterance)return false;
+  if(synth.speaking||synth.pending)synth.cancel();
+  if(!voice)pickVoice();
+  const u=new SpeechSynthesisUtterance(text);u.lang='en-US';if(voice)u.voice=voice;u.rate=.85;u.pitch=1.1;
+  document.querySelectorAll('.talking').forEach(b=>b.classList.remove('talking'));
+  if(btn){u.onstart=()=>btn.classList.add('talking');u.onend=u.onerror=()=>btn.classList.remove('talking')}
+  talking=u; /* keep a reference: Safari drops events otherwise */
+  synth.speak(u);return true;
+}
+
+/* ---------- Screens ---------- */
+const $=id=>document.getElementById(id),main=$('main'),app=$('app');
+const ru=t=>`<span class="ru" lang="ru">${t}</span>`;
+let view='home',back='home',cur=null;
+function head(){
+  $('pts').textContent=S.points;app.classList.toggle('ru-on',S.ru);$('ruBtn').setAttribute('aria-pressed',S.ru);
+  $('tabBtn').innerHTML=view==='closet'?'Café<small lang="ru">Кафе</small>':'Dress-Up<small lang="ru">Гардероб</small>';
+}
+function show(name,cls,html){view=name;main.className=cls;main.innerHTML=html;head();window.scrollTo(0,0)}
+const group=happy=>`<div class="window">${Object.keys(CATS).map(k=>`<figure><figcaption>${CATS[k].name}</figcaption>${kitten(k,{worn:S.worn[k],happy})}</figure>`).join('')}</div>`;
+
+function home(){
+  const started=S.pos>0&&S.pos<N;
+  show('home','home',`<h1>Purr-fect<span>Cat Café</span></h1>${group()}
+    <p class="lead">Help the kittens and learn English!${ru('Помогай котятам и учи английский!')}</p>
+    <button class="btn main" data-do="play"><span>${started?'Keep playing':'Play'}${ru(started?'Играть дальше':'Играть')}</span></button>
+    <button class="btn second" data-do="words"><span>My words: ${S.mastered.length}${ru('Мои слова')}</span></button>`);
+}
+function play(){
+  if(S.pos>=N){S.pos=0;S.order=shuffle(plain());save()}
+  const l=LEVELS[S.order[S.pos]];
+  cur={l,n:S.pos,hint:0,wrong:0,helped:S.ru,done:false,opts:shuffle(l.opts)};
+  l.hints.forEach(([w])=>add(S.met,w.toLowerCase()));save();
+  drawGame(true);
+}
+function sentence(l){
+  const hit=l.hints.map(([w],i)=>({i,w,at:l.en.search(new RegExp('\\b'+w+'\\b'))})).filter(h=>h.at>=0).sort((a,b)=>a.at-b.at);
+  let out='',pos=0;for(const h of hit){out+=l.en.slice(pos,h.at)+`<span class="w" data-i="${h.i}">${h.w}</span>`;pos=h.at+h.w.length}
+  return out+l.en.slice(pos);
+}
+function drawGame(arrive){
+  const {l,n,opts}=cur,cat=CATS[l.cat];
+  show('game','game',`
+    <div class="prog"><button class="icon-btn" data-do="home" aria-label="Home">${HOME}</button>
+      <div class="in"><p>Order ${n+1} of ${N}</p><div class="dots" aria-hidden="true">${LEVELS.map((_,i)=>`<i class="${i<n?'done':i===n?'now':''}"></i>`).join('')}</div></div></div>
+    <section class="scene ${arrive?'arrive':''}"><div class="kitty" id="kitty">${kitten(l.cat,{worn:S.worn[l.cat]})}<b>${cat.name}</b></div>
+      <div class="say"><div class="bubble ${l.en.length>42?'long':''}" id="bubble" aria-live="polite">${sentence(l)}${ru(l.ru)}</div>
+      <button class="btn listen" id="listen" data-do="listen"><span aria-hidden="true">🔊</span> Listen</button></div></section>
+    <div class="help" id="help"><button class="hint" data-do="hint"><span lang="ru">Подсказка</span><small>Hint</small></button><div class="slot" id="slot" aria-live="polite">Tap the right card!${ru('Нажми на нужную карточку!')}</div></div>
+    <section class="grid" id="grid">${opts.map((o,i)=>`<button class="card" data-do="pick" data-i="${i}" aria-label="${o.full}">${o.icon()}<span>${o.en}</span>${ru(o.ru)}</button>`).join('')}</section>`);
+  if(cur.hint)showHints();
+  if(cur.done)finishOrder();
+}
+function showHints(){
+  document.querySelectorAll('.w').forEach(w=>w.classList.toggle('lit',+w.dataset.i<cur.hint));
+  $('slot').innerHTML=cur.l.hints.slice(0,cur.hint).map(([w,r])=>`<span class="chip">${w.toLowerCase()} = <span lang="ru">${r}</span></span>`).join('');
+}
+function finishOrder(){
+  const [en,r]=cur.praise;
+  $('grid').classList.add('over');
+  document.querySelectorAll('.card').forEach((b,i)=>{b.disabled=true;if(!cur.opts[i].tip)b.classList.add('right')});
+  $('bubble').className='bubble happy';$('bubble').innerHTML=en+ru(r);
+  $('kitty').innerHTML=kitten(cur.l.cat,{worn:S.worn[cur.l.cat],happy:true})+`<b>${CATS[cur.l.cat].name}</b>`;
+  const last=S.pos>=N;
+  $('help').innerHTML=`<button class="btn main" data-do="next"><span>${last?'Finish':'Next kitten'}${ru(last?'Готово':'Следующий котёнок')}</span></button>`;
+}
+function hearts(el){
+  const r=el.getBoundingClientRect(),cols=['#f0608f','#ff9ec4','#b28ce8','#ffb3cd'];
+  for(let i=0;i<12;i++){const h=document.createElement('div');h.className='heart';h.innerHTML=HEART(cols[i%4]);
+    const x=r.left+r.width/2-14,a=app.getBoundingClientRect();let dx=(Math.random()-.5)*220;
+    dx=Math.max(a.left+8-x,Math.min(a.right-44-x,dx));
+    h.style.cssText=`left:${x}px;top:${r.top+r.height/2-14}px;--dx:${dx}px;--dy:${-90-Math.random()*190}px;--r:${(Math.random()-.5)*60}deg;animation-delay:${i*45}ms;opacity:0`;
+    app.appendChild(h);setTimeout(()=>h.remove(),2300)}
+}
+function replay(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
+function pick(b){
+  if(cur.done)return;const o=cur.opts[+b.dataset.i];
+  if(o.tip){cur.wrong++;boop();replay(b,'shake');$('slot').innerHTML=`<div class="tip" lang="ru">${o.tip}</div>`;$('help').scrollIntoView({block:'nearest',behavior:'smooth'});return}
+  cur.done=true;cur.praise=PRAISE[cur.n%PRAISE.length];
+  S.points+=10;S.pos=cur.n+1;
+  if(!cur.wrong&&!cur.helped)cur.l.hints.forEach(([w])=>add(S.mastered,w.toLowerCase()));
+  save();chime();speak(cur.praise[2]||cur.praise[0]);
+  finishOrder();hearts(b);head();window.scrollTo({top:0,behavior:'smooth'});replay($('coins'),'bump');replay($('plus'),'go');
+}
+function finish(){
+  cur=null;
+  show('finish','home',`<h1>Hooray!<span>All ${N} orders!</span></h1>${group(true)}
+    <p class="lead">You know ${S.mastered.length} of ${Object.keys(WORDS).length} café words.${ru(`Слова, которые ты знаешь: ${S.mastered.length} из ${Object.keys(WORDS).length}.`)}</p>
+    <button class="btn main" data-do="play"><span>Play again${ru('Играть ещё')}</span></button>
+    <button class="btn second" data-do="words"><span>My words${ru('Мои слова')}</span></button>`);
+}
+function words(){
+  const list=[...S.mastered,...S.met.filter(w=>!S.mastered.includes(w))];
+  show('words','words',`<div class="top"><button class="icon-btn" data-do="home" aria-label="Home">${HOME}</button><h2>My words</h2></div>
+    <p>${list.length?`A pink heart means you know the word!<span class="always" lang="ru">Розовое сердечко: ты выбрала верно с первого раза, без подсказки и перевода. Нажми на слово, чтобы послушать.</span>`
+      :`No words yet. Play first!<span class="always" lang="ru">Пока пусто. Помоги первому котёнку, и слова появятся здесь.</span>`}</p>
+    <ul>${list.map(w=>`<li><button data-do="word" data-w="${w}">${HEART(S.mastered.includes(w)?'#f0608f':'#f1e8f3')}<span>${w}</span><em lang="ru">${WORDS[w]}</em></button></li>`).join('')}</ul>`);
+}
+
+/* ---------- Dress-Up closet ---------- */
+let who='mochi',trying=null,note='';
+const plural=(n,a,b,d)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:d};
+function closet(keep){
+  const y=window.scrollY,worn=S.worn[who]||{},t=trying&&byId[trying],name=CATS[who].name;
+  let side;
+  if(t){const lack=t.cost-S.points,k=Math.ceil(lack/10);
+    side=`<h2>${t.en}</h2><span class="always" lang="ru">${t.ru}</span>`+(lack>0
+      ?`<p>You need ${lack} more points.<span class="always" lang="ru">Не хватает ${lack} очков: это ещё ${k} ${plural(k,'заказ','заказа','заказов')} в кафе.</span></p>`
+      :`<p></p><button class="btn main" data-do="buy">Buy for ${t.cost}</button>`)}
+  else side=`<h2>${name}</h2><p>${note||`Tap to try it on!<span class="always" lang="ru">Нажми на вещь, чтобы примерить</span>`}</p>`;
+  show('closet','closet',`<div class="stage"><div class="try">${kitten(who,{worn:t?{...worn,[t.slot]:t.id}:worn,happy:!!note})}<div>${side}</div></div></div>
+    <div class="cats">${Object.keys(CATS).map(k=>`<button data-do="cat" data-k="${k}" aria-pressed="${k===who}">${kitten(k,{face:true})}${CATS[k].name}</button>`).join('')}</div>
+    ${SECTIONS.map(([slot,en,r])=>`<section><h3>${en}${ru(r)}</h3><div class="items">${SHOP.filter(s=>s.slot===slot).map(s=>{
+      const own=S.owned.includes(s.id),on=worn[slot]===s.id;
+      return `<button class="item ${on?'on':''} ${trying===s.id?'sel':''}" data-do="item" data-id="${s.id}" ${own?`aria-pressed="${on}"`:''}>${svg(s.d(),SHOP_VB[slot],'pic')}<span>${s.en}</span>${ru(s.ru)}<span class="price">${own?(on?'On ✓':'Put on'):COIN+s.cost}</span></button>`}).join('')}</div></section>`).join('')}`);
+  if(keep)window.scrollTo(0,y);
+}
+function item(id){
+  const s=byId[id];note='';
+  if(!S.owned.includes(id)){trying=trying===id?null:id;if(trying)speak(s.en);return closet(true)}
+  trying=null;const w=S.worn[who]=S.worn[who]||{};
+  if(w[s.slot]===id)delete w[s.slot];else{w[s.slot]=id;note=`I love my ${s.en}!<span class="always" lang="ru">Мне очень нравится!</span>`;sparkle();speak(`I love my ${s.en}!`)}
+  save();closet(true);
+}
+function buy(){
+  const s=byId[trying];if(!s||S.owned.includes(s.id)||S.points<s.cost)return;
+  S.points-=s.cost;S.owned.push(s.id);item(s.id);
+}
+
+/* ---------- Taps ---------- */
+const DO={play,home,words,
+  next:()=>S.pos>=N?finish():play(),
+  listen:b=>{audio();if(!speak(cur.done?(cur.praise[2]||cur.praise[0]):cur.l.en,b))$('help').querySelector('.slot')&&($('slot').innerHTML='<div class="tip" lang="ru">Этот браузер не умеет читать вслух. Открой игру в Safari.</div>')},
+  hint:()=>{cur.hint=Math.min(cur.hint+1,cur.l.hints.length);cur.helped=true;showHints()},
+  pick,word:b=>speak(b.dataset.w),cat:b=>{who=b.dataset.k;trying=null;note='';closet(true)},item:b=>item(b.dataset.id),buy};
+main.addEventListener('click',ev=>{const b=ev.target.closest('[data-do]');if(b&&!b.disabled)DO[b.dataset.do](b)});
+$('ruBtn').addEventListener('click',()=>{S.ru=!S.ru;if(S.ru&&cur&&!cur.done)cur.helped=true;save();head()});
+$('tabBtn').addEventListener('click',()=>{
+  if(view==='closet'){trying=null;note='';if(back==='game'&&cur)drawGame(false);else if(back==='finish')finish();else home()}
+  else{back=view;if(cur&&view==='game')who=cur.l.cat;trying=null;note='';closet()}
+});
+document.addEventListener('touchstart',()=>{},{passive:true}); /* lets iOS show pressed buttons */
+$('coinIcon').innerHTML=COIN;home();
+</script>
+</body>
+</html>
